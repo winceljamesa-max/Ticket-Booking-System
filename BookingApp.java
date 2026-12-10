@@ -1,9 +1,12 @@
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 public class BookingApp {
     private static Event event;
     private static Seat[] seats;
     private static Scanner input = new Scanner(System.in);
+    private static int nextReceiptNumber = 1;
 
     public static void main(String[] args) {
         loadSampleData();
@@ -33,18 +36,16 @@ public class BookingApp {
         }
     }
 
-
     private static void loadSampleData() {
         event = new Event("Midnight Cinema: The Last Voyage", "December 12, 2026", "7:30 PM");
 
         seats = new Seat[12];
         for (int i = 0; i < 4; i++) {
-            seats[i] = new VipSeat("A" + (i + 1), 350.00);        // row A: VIP
+            seats[i] = new VipSeat("A" + (i + 1), 350.00); // row A: VIP
             seats[i + 4] = new RegularSeat("B" + (i + 1), 250.00); // row B: Regular
             seats[i + 8] = new RegularSeat("C" + (i + 1), 250.00); // row C: Regular
         }
     }
-
 
     private static void viewSeats() {
         System.out.println();
@@ -54,10 +55,9 @@ public class BookingApp {
         System.out.printf("%-6s %-8s %-12s %s%n", "Seat", "Type", "Price", "Status");
         System.out.println("----------------------------------------");
         for (Seat s : seats) {
-            s.displayInfo(); 
+            s.displayInfo();
         }
     }
-
 
     private static void bookSeats() {
         viewSeats();
@@ -104,7 +104,7 @@ public class BookingApp {
             total += chosen[i].getPrice();
         }
 
-        printSummary(chosen, count, total);
+        printReceipt(chosen, count, total);
     }
 
     private static Seat findSeat(String number) {
@@ -125,24 +125,31 @@ public class BookingApp {
         return false;
     }
 
+    private static void printReceipt(Seat[] chosen, int count, double total) {
+        String bookedAt = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
-    private static void printSummary(Seat[] chosen, int count, double total) {
         System.out.println();
-        System.out.println("========== TICKET SUMMARY ==========");
+        System.out.println("========== BOOKING RECEIPT ==========");
+        System.out.printf("Receipt No: R%04d%n", nextReceiptNumber++);
+        System.out.println("Booked at : " + bookedAt);
+        System.out.println("------------------------------------");
         System.out.println("Event: " + event.getName());
         System.out.println("Date : " + event.getDate());
         System.out.println("Time : " + event.getTime());
         System.out.println("------------------------------------");
+        System.out.printf("%-6s %-8s %13s%n", "Seat", "Type", "Price (PHP)");
         for (int i = 0; i < count; i++) {
-            System.out.printf("%-4s %-8s PHP %9.2f%n",
+            System.out.printf("%-6s %-8s PHP %9.2f%n",
                     chosen[i].getSeatNumber(), chosen[i].getSeatType(), chosen[i].getPrice());
         }
         System.out.println("------------------------------------");
-        System.out.printf("%-13s PHP %9.2f%n", "TOTAL", total);
+        System.out.println("Total seats: " + count);
+        System.out.printf("%-15s PHP %9.2f%n", "TOTAL", total);
         System.out.println("====================================");
         System.out.println(count + (count == 1 ? " seat is" : " seats are") + " now Booked.");
+        System.out.println("Thank you for your booking!");
     }
-
 
     private static int readInt(String prompt) {
         while (true) {
